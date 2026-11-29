@@ -220,8 +220,8 @@ test("simplified notes stay usable on hover and can be opened and dismissed by k
 });
 
 for (const view of ["", "?view=simpified"]) {
-  test(`research and project cards show their lead and open the rest from an "i" note ${view || "in the full view"}`, async ({ page }) => {
-    for (const [url, card, name, lead, rest] of [
+  test(`research and project descriptions open from the "i" beside each title ${view || "in the full view"}`, async ({ page }) => {
+    for (const [url, card, name, start, end] of [
       ["/", ".research-card", "GapFillの説明", "アニメ彩色における小さな塗り残し", "13名のプロ彩色者"],
       ["/", ".project-card", "VRChat向けオリジナル3Dキャラクターモデルの説明", "VRChatなどでの利用を想定", "NPR表現の試行錯誤"],
       ["/pages/research.html", ".research-card", "ScrapReCoverの説明", "不要な布切れを用いた", "ワークショップでの実制作"],
@@ -230,12 +230,11 @@ for (const view of ["", "?view=simpified"]) {
       await page.goto(`${url}${view}`);
       const item = page.locator(card).filter({ has: page.getByRole("button", { name }) });
       const note = item.locator(".compact-note");
-      await expect(item.locator(".card-desc")).toContainText(lead);
-      await expect(item.locator(".card-desc")).not.toContainText(rest);
       await expect(note).toBeHidden();
       await item.getByRole("button", { name }).click();
       await expect(note).toBeVisible();
-      await expect(note).toContainText(rest);
+      await expect(note).toContainText(start);
+      await expect(note).toContainText(end);
       await page.keyboard.press("Escape");
       await expect(note).toBeHidden();
     }
@@ -685,6 +684,11 @@ test("a delayed successful JSON response replaces fallbacks and survives languag
     await expect(skill.locator(".skill-label")).toHaveText(`${ja} 最高レート ${peak}`);
     await page.locator('[data-lang="en"]').click();
   }
+  // The hero highlights show the rating colors and title for the same peak ratings.
+  const highlights = page.locator("#heroHighlightsList");
+  await expect(highlights).toContainText(/AtCoder Red \(Algo\), Blue \(Heu\)\s*Codeforces Candidate Master/);
+  await page.locator('[data-lang="ja"]').click();
+  await expect(highlights).toContainText(/AtCoder 赤色（Algo）、青色（Heu）\s*Codeforces Candidate Master/);
 });
 
 test("English skill descriptions and Japanese gallery captions stay in the selected language", async ({ page }) => {

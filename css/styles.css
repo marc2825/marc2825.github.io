@@ -220,12 +220,6 @@ strong { font-weight: 700; color: var(--ink); }
   bottom: calc(100% - 5px);
   border-width: 1px 0 0 1px;
 }
-/* An "i" at the end of a card's visible description opens the rest of it. */
-.card-desc > .compact-note-label {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-left: 0.4em;
-}
 
 /* =========================================================
    Navigation

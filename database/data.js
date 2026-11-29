@@ -64,7 +64,9 @@ const DATA = {
   /* ── Highlights (hero panel) ───────────────────────
      tone: research | competitive | creation | qualification
      {atcoder_algorithm} / {atcoder_heuristic} / {codeforces} are replaced by
-     the peak ratings shown in the skills section, so they stay current.
+     the peak ratings shown in the skills section; {atcoder_colors} by the
+     AtCoder rating colors (黄色（Algo & Heu）) and
+     {codeforces_rank} by the Codeforces title (Grandmaster), so they stay current.
   ───────────────────────────────────────────────── */
   highlights: [
     {
@@ -79,8 +81,8 @@ const DATA = {
       tone: "competitive",
       label: "Competitive Programming",
       labelJP: "競技プログラミング",
-      text: "AtCoder peak {atcoder_algorithm}, Codeforces peak {codeforces}",
-      textJP: "AtCoder 最高 {atcoder_algorithm}、Codeforces 最高 {codeforces}",
+      text: "AtCoder {atcoder_colors}<br>Codeforces {codeforces_rank}",
+      textJP: "AtCoder {atcoder_colors}<br>Codeforces {codeforces_rank}",
       href: "#skills-competitive",
     },
     {
@@ -596,7 +598,7 @@ const DATA = {
       badge:   "CHI '26",
       badgeJP: "CHI '26 採択",
       desc:    "Based on a formative study, designed and implemented a support tool for anime colorization that detects tiny unpainted regions, proposes fill colors, and reduces repetitive inspection and correction work; a user study demonstrated its usability and provided insights for the design of future support tools.",
-      descJP:  "アニメ彩色における小さな塗り残しを対象とした制作支援ツールです。塗り残しの検出、拡大確認、色選択といった反復作業を減らすことを主目的として、現場調査に基づくUI設計と、アニメ塗りに特化した深層学習による色提案手法を組み合わせました。13名のプロ彩色者によるユーザスタディで有用性を検証し、社会実装へ向けた知見も提供しています。（HCI 分野の国際トップカンファレンスにも採択されました）",
+      descJP:  "アニメ彩色における小さな塗り残しを対象とした制作支援ツールです。塗り残しの検出、拡大確認、色選択といった反復作業を減らすことを主目的として、現場調査に基づくUI設計と、アニメ塗りに特化した深層学習による色提案手法を組み合わせました。13名のプロ彩色者によるユーザスタディで有用性を検証し、社会実装へ向けた知見も提供しています。（HCI 分野の国際トップカンファレンスにも採択されました！）",
       image:   "assets/research/gapfill/GapFill_teaser.webp",
       imageAlt: "GapFill teaser image",
       imageAltJP: "GapFill teaser画像",

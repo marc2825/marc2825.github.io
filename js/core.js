@@ -104,8 +104,8 @@ const compactNoteSources = [
   [".skill-group-note", ".skill-group", ".skill-group-title"],
   [".skill-detail", ".skill-item", ".skill-label"],
   ["#researchLead", ".container", ".section-title"],
-  [".research-more", ".research-card", ".card-more-anchor"],
-  [".project-more", ".project-card", ".card-more-anchor"],
+  [".research-desc", ".research-card", ".research-title"],
+  [".project-desc", ".project-card", ".project-title"],
   ["#contactText", "#contact", ".section-title"],
 ];
 let nextCompactNoteId = 0;
@@ -445,6 +445,35 @@ function getPeakRating(dynamicKey) {
   return (String(skill.name || "").match(/(\d+)\s*$/) || [])[1] || "";
 }
 
+/* Rating color names for AtCoder and titles for Codeforces, from the peak ratings. */
+function atcoderColorName(dynamicKey) {
+  const colors = { gray: ["Gray", "灰色"], brown: ["Brown", "茶色"], green: ["Green", "緑色"], cyan: ["Cyan", "水色"],
+    blue: ["Blue", "青色"], yellow: ["Yellow", "黄色"], orange: ["Orange", "橙色"], red: ["Red", "赤色"] };
+  const name = colors[competitiveToneFromRating(dynamicKey, Number(getPeakRating(dynamicKey)))];
+  return name ? d(name[0], name[1]) : "";
+}
+
+function codeforcesTitle() {
+  const rating = Number(getPeakRating("codeforces"));
+  if (!Number.isFinite(rating) || !rating) return "";
+  const titles = [[3000, "Legendary Grandmaster"], [2600, "International Grandmaster"], [2400, "Grandmaster"],
+    [2300, "International Master"], [2100, "Master"], [1900, "Candidate Master"], [1600, "Expert"],
+    [1400, "Specialist"], [1200, "Pupil"], [-Infinity, "Newbie"]];
+  return titles.find(([min]) => rating >= min)[1];
+}
+
+function highlightValue(key) {
+  if (key === "codeforces_rank") return codeforcesTitle();
+  if (key === "atcoder_colors") {
+    const algorithm = atcoderColorName("atcoder_algorithm");
+    const heuristic = atcoderColorName("atcoder_heuristic");
+    return algorithm === heuristic
+      ? d(`${algorithm} (Algo & Heu)`, `${algorithm}（Algo & Heu）`)
+      : d(`${algorithm} (Algo), ${heuristic} (Heu)`, `${algorithm}（Algo）、${heuristic}（Heu）`);
+  }
+  return getPeakRating(key);
+}
+
 function renderHighlights() {
   const panel = document.getElementById("heroHighlights");
   const list = document.getElementById("heroHighlightsList");
@@ -452,7 +481,7 @@ function renderHighlights() {
   const items = Array.isArray(DATA.highlights) ? DATA.highlights : [];
   panel.hidden = !items.length;
   list.innerHTML = items.map(item => {
-    const text = d(item.text, item.textJP ?? item.text).replace(/\{(\w+)\}/g, (_, key) => getPeakRating(key));
+    const text = d(item.text, item.textJP ?? item.text).replace(/\{(\w+)\}/g, (_, key) => highlightValue(key));
     const tag = item.href ? "a" : "div";
     return `
       <li>
@@ -466,22 +495,6 @@ function renderHighlights() {
       </li>
     `;
   }).join("");
-}
-
-/* Cards show their first two sentences; the rest opens from an "i" note beside them. */
-function splitDescription(text) {
-  const sentences = String(text || "").split(/(?<=[。！？])|(?<=[.!?])\s+(?=[A-Z(（])/).map(part => part.trim()).filter(Boolean);
-  // Japanese sentences join without a space; English ones keep it.
-  const join = parts => parts.reduce((html, part) => html + (html && !/[。！？]$/.test(html) ? " " : "") + part, "");
-  return { lead: join(sentences.slice(0, 2)), rest: join(sentences.slice(2)) };
-}
-
-function cardDescriptionHtml(text, title, kind) {
-  const { lead, rest } = splitDescription(text);
-  return `
-    <div class="${kind}-desc card-desc">${lead}${rest ? `<span class="card-more-anchor" data-note-title="${title}"></span>` : ""}</div>
-    ${rest ? `<p class="${kind}-more">${rest}</p>` : ""}
-  `;
 }
 
 /* `wide` cards span the full row and split their list into two columns; `full` cards
@@ -561,7 +574,7 @@ function renderResearch(limit) {
           ${badge ? `<span class="research-badge">${badge}</span>` : ""}
           ${(r.period || r.periodJP) ? `<span class="research-period">${d(r.period || "", r.periodJP || r.period || "")}</span>` : ""}
         </div>
-        ${cardDescriptionHtml(d(r.desc, r.descJP), title, "research")}
+        ${(r.desc || r.descJP) ? `<p class="research-desc">${d(r.desc, r.descJP)}</p>` : ""}
         ${Array.isArray(r.tags) && r.tags.length ? `<p class="research-tags">${r.tags.join(d(", ", "、"))}</p>` : ""}
         ${Array.isArray(r.links) && r.links.length ? `<div class="research-links">${r.links.map((link, index) => `<a href="${resolveUrl(link.href)}" class="btn ${index === 0 ? "btn-primary" : "btn-ghost"} btn-small">${d(link.label, link.labelJP ?? link.label)}</a>`).join("")}</div>` : ""}
       </div>
@@ -754,7 +767,7 @@ function renderProjects(limit) {
         </a>` : ""}
       </div>
       <div class="project-body">
-        ${cardDescriptionHtml(d(p.desc, p.descJP), d(p.title, p.titleJP), "project")}
+        ${(p.desc || p.descJP) ? `<p class="project-desc">${d(p.desc, p.descJP)}</p>` : ""}
         ${Array.isArray(p.stack) && p.stack.length ? `<div class="project-stack">${p.stack.map(s => `<span class="stack-tag">${s}</span>`).join("")}</div>` : ""}
         ${(p.detailHref || (Array.isArray(p.links) && p.links.length)) ? `<div class="project-actions">
           ${p.detailHref ? `<a href="${resolveUrl(p.detailHref)}" class="project-detail-link">${d(p.detailLabel || "Details", p.detailLabelJP || p.detailLabel || "詳細")}</a>` : ""}
