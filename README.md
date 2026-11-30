@@ -8,7 +8,7 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-11-25 03:14 JST
+最終更新（自動）：2026-11-30 17:36 JST
 
 ### 研究
 
@@ -19,6 +19,7 @@
 
 - [BodyOcclusionCuller](https://github.com/marc2825/BodyOcclusionCuller) — 衣装に隠れた身体メッシュの検出・除去
 - [Snaxis](https://github.com/marc2825/Snaxis) — スマートガイドによるBlenderの整列・スナップ支援
+- [ViewPrism](https://github.com/marc2825/ViewPrism) — 要約未登録
 
 ### 競技プログラミング
 
