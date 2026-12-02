@@ -960,7 +960,7 @@ const I18N = {
     "language.label":          "言語",
     "hero.scholar":            "Google Scholar",
     "hero.cta2":               "連絡する",
-    "hero.highlights":         "実績（抜粋）",
+    "hero.highlights":         "活動（抜粋）",
     "hero.detailsHint":        "カーソルを合わせると、詳細が読めます！",
     "hero.detailsDemo":        "詳細ポップアップを試す",
     "hero.detailsExample":     "このように、項目ごとの詳細が表示されます。",
