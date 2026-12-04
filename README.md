@@ -8,7 +8,7 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-11-30 17:36 JST
+最終更新（自動）：2026-12-04 10:12 JST
 
 ### 研究
 
@@ -40,6 +40,7 @@
 - [AnimeAirtimeTracker](https://github.com/marc2825/AnimeAirtimeTracker) — 日本のテレビアニメの放送枠・編成データベース
 - [AIfude\_novel\_editor](https://github.com/marc2825/AIfude_novel_editor) — AIの提案を比較・取捨選択できる小説推敲エディタ
 - [marc2825.github.io](https://github.com/marc2825/marc2825.github.io) — 研究・制作のポートフォリオサイト
+- [AI-usage-dashboard](https://github.com/marc2825/AI-usage-dashboard) — 要約未登録
 
 ### デスクトップアプリ
 
@@ -48,4 +49,10 @@
 ### CLIツール
 
 - [EmailAddressChecker](https://github.com/marc2825/EmailAddressChecker) — メールアドレスの形式・DNS検査CLI
+
+### 未分類
+
+- [DeSynth](https://github.com/marc2825/DeSynth)（フォーク） — 要約未登録
+- [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 要約未登録
+- [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — 要約未登録
 <!-- END AUTO:PUBLIC_REPOSITORIES -->
