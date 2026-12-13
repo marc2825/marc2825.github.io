@@ -172,7 +172,7 @@ const DATA = {
           },
           {
             title: "3D Modeling and Other Creative Pursuits",
-            titleJP: "3Dモデリングなどの創作",
+            titleJP: "3Dモデリングなど",
             desc: "I create anime-style humanoid models from scratch in Blender, and also develop add-ons.",
             descJP: "Blenderでの人型アニメ調モデルのフルスクラッチ制作やアドオン開発などを行っております💻️ （最近は3Dモデリングの代わりに、AIイラスト生成や小説執筆に時間を使うことが多いです）",
           },
