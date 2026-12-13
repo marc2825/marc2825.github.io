@@ -16,6 +16,8 @@ const categories = [
     summaries: {
       gapfill: "アニメ彩色の塗り残し補助",
       scraprecover: "端切れパッチワークの配置最適化",
+      "ue-toonbench": "Unreal Engineのトゥーン描画方式を比較するベンチマーク",
+      latticeroute: "市場データ上で取引経路と裁定機会を探索するRustライブラリ",
     },
   },
   {
@@ -24,6 +26,7 @@ const categories = [
     summaries: {
       bodyocclusionculler: "衣装に隠れた身体メッシュの検出・除去",
       snaxis: "スマートガイドによるBlenderの整列・スナップ支援",
+      viewprism: "3Dビューの深度・法線・オブジェクトID・マスクを書き出すアドオン",
     },
   },
   {
@@ -56,6 +59,7 @@ const categories = [
       animeairtimetracker: "日本のテレビアニメの放送枠・編成データベース",
       aifude_novel_editor: "AIの提案を比較・取捨選択できる小説推敲エディタ",
       "marc2825.github.io": "研究・制作のポートフォリオサイト",
+      "ai-usage-dashboard": "複数のAIサービスの使用枠・残量・リセット時刻をまとめて確認",
     },
   },
   {
@@ -106,9 +110,9 @@ function markdownText(value) {
     .replace(/[\\`*_\[\]~]/g, "\\$&");
 }
 
-function ownedPublicRepos(repos) {
+function ownedPublicSourceRepos(repos) {
   return repos.filter(repo =>
-    repo.visibility === "public" && repo.private === false && repo.owner?.login?.toLowerCase() === owner
+    repo.visibility === "public" && repo.private === false && !repo.fork && repo.owner?.login?.toLowerCase() === owner
   ).sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
@@ -124,15 +128,14 @@ function classify(repo) {
 }
 
 export function findMissingSummaries(repos) {
-  return ownedPublicRepos(repos).filter(repo => !classify(repo).summary).map(repo => repo.name);
+  return ownedPublicSourceRepos(repos).filter(repo => !classify(repo).summary).map(repo => repo.name);
 }
 
 function renderRepos(repos) {
   const groups = new Map(curatedGroups.map(group => [group, []]));
-  for (const repo of ownedPublicRepos(repos)) {
+  for (const repo of ownedPublicSourceRepos(repos)) {
     const { group, summary } = classify(repo);
-    const badges = [repo.fork && "フォーク", repo.archived && "アーカイブ"].filter(Boolean);
-    const status = badges.length ? `（${badges.join("・")}）` : "";
+    const status = repo.archived ? "（アーカイブ）" : "";
     const order = Object.keys(group.summaries).indexOf(repo.name.toLowerCase());
     groups.get(group).push({
       // Repositories are already alphabetical, so the stable sort keeps that order after curated ones.

@@ -842,29 +842,23 @@ function renderTimeline() {
         <p class="timeline-sub">${d(item.sub, item.subJP)}</p>
         <p class="timeline-desc">${d(item.desc, item.descJP)}</p>
         ${item.link ? `<a href="${resolveUrl(item.link)}" class="timeline-link">${d(item.linkLabel || item.link, item.linkLabelJP || item.linkLabel || item.link)}</a>` : ""}
+        ${item.showExperience ? experienceHtml() : ""}
       </div>
     </div>
   `).join("");
 }
 
-function renderExperience() {
-  const el = document.getElementById("experienceList");
-  if (!el) return;
-  if (!Array.isArray(DATA.experience) || !DATA.experience.length) {
-    el.innerHTML = comingSoonHtml();
-    return;
-  }
-  el.innerHTML = DATA.experience.map(item => `
-    <article class="experience-item reveal">
-      <p class="experience-period">${d(item.period, item.periodJP)}</p>
+function experienceHtml() {
+  if (!Array.isArray(DATA.experience)) return "";
+  return DATA.experience.map(item => {
+    const description = d(item.desc, item.descJP);
+    return `
       <div class="experience-body">
         <p class="experience-title">${d(item.title, item.titleJP)}</p>
-        <p class="experience-sub">${d(item.sub, item.subJP)}</p>
-        <p class="experience-desc">${d(item.desc, item.descJP)}</p>
-        ${item.link ? `<a href="${resolveUrl(item.link)}" class="timeline-link">${d(item.linkLabel || item.link, item.linkLabelJP || item.linkLabel || item.link)}</a>` : ""}
+        ${description ? `<p class="experience-desc">${description}</p>` : ""}
       </div>
-    </article>
-  `).join("");
+    `;
+  }).join("");
 }
 
 /* renderNews — used for the modal list (#newsList) AND the news.html full page */

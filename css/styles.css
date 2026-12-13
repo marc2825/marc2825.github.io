@@ -1072,13 +1072,7 @@ a.highlight:hover { background: var(--bg-alt); }
 /* =========================================================
    Education / Timeline
    ========================================================= */
-.edu-subtitle {
-  margin: 0 0 1.1rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-.timeline { position: relative; display: flex; flex-direction: column; margin-bottom: 2.5rem; }
+.timeline { position: relative; display: flex; flex-direction: column; }
 .timeline::before {
   content: "";
   position: absolute; left: 6px; top: 9px; bottom: 1.5rem;
@@ -1113,21 +1107,10 @@ a.highlight:hover { background: var(--bg-alt); }
   font-weight: 700;
   color: var(--link);
 }
-.experience-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border);
-}
-.experience-item {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 0 2rem;
-  padding: 1.15rem 0;
-  border-bottom: 1px solid var(--border);
-}
-.experience-period { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); padding-top: 0.2rem; }
-.experience-title { font-size: 1.0625rem; font-weight: 700; line-height: 1.6; color: var(--ink); margin-bottom: 0.1rem; }
-.experience-sub { font-size: 0.9375rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+.experience-body { margin-top: 0.65rem; }
+.experience-body + .experience-body { margin-top: 0.2rem; }
+.experience-body > .compact-note-label { align-items: center; }
+.experience-title { font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); }
 .experience-desc { font-size: 0.9375rem; color: var(--text); line-height: 1.85; }
 .experience-desc a {
   color: var(--link);
@@ -1283,7 +1266,6 @@ a.highlight:hover { background: var(--bg-alt); }
   .pub-num  { display: none; }
   .pub-badges { margin-left: 0.4rem; }
 
-  .experience-item { grid-template-columns: 1fr; gap: 0.1rem; }
   .news-item    { grid-template-columns: 1fr; gap: 0.1rem; }
   .article-item { grid-template-columns: 1fr; gap: 0.1rem; }
   .article-source { display: none; }

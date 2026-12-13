@@ -8,18 +8,20 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-12-04 10:12 JST
+最終更新（自動）：2026-12-13 06:20 JST
 
 ### 研究
 
 - [GapFill](https://github.com/marc2825/GapFill) — アニメ彩色の塗り残し補助
 - [ScrapReCover](https://github.com/marc2825/ScrapReCover) — 端切れパッチワークの配置最適化
+- [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — Unreal Engineのトゥーン描画方式を比較するベンチマーク
+- [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 市場データ上で取引経路と裁定機会を探索するRustライブラリ
 
 ### Blenderアドオン
 
 - [BodyOcclusionCuller](https://github.com/marc2825/BodyOcclusionCuller) — 衣装に隠れた身体メッシュの検出・除去
 - [Snaxis](https://github.com/marc2825/Snaxis) — スマートガイドによるBlenderの整列・スナップ支援
-- [ViewPrism](https://github.com/marc2825/ViewPrism) — 要約未登録
+- [ViewPrism](https://github.com/marc2825/ViewPrism) — 3Dビューの深度・法線・オブジェクトID・マスクを書き出すアドオン
 
 ### 競技プログラミング
 
@@ -40,7 +42,7 @@
 - [AnimeAirtimeTracker](https://github.com/marc2825/AnimeAirtimeTracker) — 日本のテレビアニメの放送枠・編成データベース
 - [AIfude\_novel\_editor](https://github.com/marc2825/AIfude_novel_editor) — AIの提案を比較・取捨選択できる小説推敲エディタ
 - [marc2825.github.io](https://github.com/marc2825/marc2825.github.io) — 研究・制作のポートフォリオサイト
-- [AI-usage-dashboard](https://github.com/marc2825/AI-usage-dashboard) — 要約未登録
+- [AI-usage-dashboard](https://github.com/marc2825/AI-usage-dashboard) — 複数のAIサービスの使用枠・残量・リセット時刻をまとめて確認
 
 ### デスクトップアプリ
 
@@ -49,10 +51,4 @@
 ### CLIツール
 
 - [EmailAddressChecker](https://github.com/marc2825/EmailAddressChecker) — メールアドレスの形式・DNS検査CLI
-
-### 未分類
-
-- [DeSynth](https://github.com/marc2825/DeSynth)（フォーク） — 要約未登録
-- [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 要約未登録
-- [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — 要約未登録
 <!-- END AUTO:PUBLIC_REPOSITORIES -->

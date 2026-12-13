@@ -78,7 +78,7 @@ test("the full view uses popovers and keeps the full education details", async (
   await expect(recent.locator(".compact-note")).toBeHidden();
   expect((await favorite.boundingBox()).y).toBe((await recent.boundingBox()).y);
   await expect(page.locator("#skill-cert-other .compact-note")).toContainText("CGエンジニア検定");
-  await expect(page.locator("#skill-activities-other .compact-note")).toContainText("投資 / CTF");
+  await expect(page.locator(".skill-item").getByText("投資・自動売買Bot開発", { exact: true })).toBeVisible();
   await expect(page.locator("#news")).toBeVisible();
   await expect(page.locator('#hero a[href*="?view=simplified"]')).toHaveCount(0);
 
@@ -128,15 +128,13 @@ test("simpified shows a compact profile, trims education, and hides news", async
     await expect(favorite.locator(".compact-note")).toBeHidden();
     await expect(recent.locator(".compact-note")).toBeHidden();
     expect((await favorite.boundingBox()).y).toBe((await recent.boundingBox()).y);
-    for (const [id, ja, en] of [
-      ["skill-cert-other", "CGエンジニア検定 エキスパート / G検定", "CG Engineer Expert / JDLA G Certification"],
-      ["skill-activities-other", "投資 / CTF（セキュリティの勉強）", "Investing / CTF (security)"],
-    ]) {
-      const item = page.locator(`#${id}`);
-      await expect(item.locator(".skill-label")).toHaveText(lang === "ja" ? "その他" : "Other");
-      await expect(item.locator(".compact-note")).toContainText(lang === "ja" ? ja : en);
-      await expect(item.locator(".compact-note")).toBeHidden();
-    }
+    const cert = page.locator("#skill-cert-other");
+    await expect(cert.locator(".skill-label")).toHaveText(lang === "ja" ? "その他" : "Other");
+    await expect(cert.locator(".compact-note")).toContainText(lang === "ja"
+      ? "CGエンジニア検定 エキスパート / G検定" : "CG Engineer Expert / JDLA G Certification");
+    await expect(cert.locator(".compact-note")).toBeHidden();
+    const investing = lang === "ja" ? "投資・自動売買Bot開発" : "Investing & Trading Bot Development";
+    await expect(page.locator(".skill-item").getByText(investing, { exact: true })).toBeVisible();
     await expect(timeline).toContainText("GPA: 3.84/4.30");
     await expect(timeline).toContainText(lang === "ja" ? "開成中学校・高等学校" : "Kaisei Junior and Senior High School");
     await expect(timeline).not.toContainText(/Entrance Exam|391\.6|2014|遊んでばかり|I spent much of my time/);
@@ -211,8 +209,8 @@ test("simplified notes stay usable on hover and can be opened and dismissed by k
   await expect(button).toBeFocused();
 
   const education = page.locator(".timeline-item").first();
-  await hoverSettled(education.locator(".compact-note-label"));
-  const gapfill = education.locator(".compact-note").getByRole("link", { name: "GapFill" });
+  await hoverSettled(education.locator(".timeline-title"));
+  const gapfill = education.locator(".timeline-desc").getByRole("link", { name: "GapFill" });
   await gapfill.hover();
   await expect(gapfill).toBeVisible();
   await gapfill.click();
@@ -220,6 +218,27 @@ test("simplified notes stay usable on hover and can be opened and dismissed by k
 });
 
 for (const view of ["", "?view=simpified"]) {
+  test(`graduate school shows an RA note and a plain TA title ${view || "in the full view"}`, async ({ page }) => {
+    await page.goto(`/${view}`);
+    await expect(page.locator("#experienceList")).toHaveCount(0);
+    const graduate = page.locator(".timeline-item").filter({ has: page.locator(".timeline-link") });
+    for (const [lang, ra, ta] of [
+      ["ja", "RA; 株式会社オー・エル・エム・デジタル", "TA; 「コンピュータグラフィクス論」"],
+      ["en", "Research Assistant", "Teaching Assistant"],
+    ]) {
+      await page.locator(`[data-lang="${lang}"]`).click();
+      const roles = graduate.locator(".experience-body");
+      await expect(roles.locator(".experience-title")).toContainText([ra, ta]);
+      await expect(roles.filter({ hasText: ta }).getByRole("button")).toHaveCount(0);
+      const research = roles.filter({ hasText: ra });
+      await expect(research.locator(".compact-note")).toBeHidden();
+      await research.getByRole("button").press("Enter");
+      await expect(research.locator(".compact-note")).toBeVisible();
+      await expect(research.locator(".compact-note")).toContainText("ANIMINS");
+      await page.keyboard.press("Escape");
+    }
+  });
+
   test(`research and project descriptions open from the "i" beside each title ${view || "in the full view"}`, async ({ page }) => {
     for (const [url, card, name, start, end] of [
       ["/", ".research-card", "GapFillの説明", "アニメ彩色における小さな塗り残し", "13名のプロ彩色者"],

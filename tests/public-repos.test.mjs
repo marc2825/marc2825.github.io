@@ -12,12 +12,13 @@ function repo(name, fields = {}) {
   return { name, owner: { login: "marc2825" }, visibility: "public", private: false, ...fields };
 }
 
-test("generates only the public catalog and advances the date only when the list changes", () => {
+test("lists owned public repositories without forks and only advances the date for a changed list", () => {
   const repositories = [
     repo("GapFill"),
     repo("new-blender-addon", { topics: ["blender"], description: "Viewport tool" }),
     repo("private", { private: true, visibility: "private" }),
     repo("not-mine", { owner: { login: "other-user" } }),
+    repo("forked-tool", { fork: true }),
   ];
   const first = updateReadme(readme, repositories, new Date("2026-11-17T16:05:00Z"));
   assert.match(first, /^# Portfolio\n\n## 公開リポジトリ\n\n/);
@@ -25,7 +26,8 @@ test("generates only the public catalog and advances the date only when the list
   assert.match(first, /最終更新：2026-11-18 01:05 JST/);
   assert.match(first, /### 研究\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色/);
   assert.match(first, /### Blenderアドオン\n\n- \[new-blender-addon\].* — 要約未登録$/m);
-  assert.doesNotMatch(first, /private|not-mine|Viewport tool/);
+  assert.doesNotMatch(first, /private|not-mine|forked-tool|Viewport tool/);
+  assert.deepEqual(findMissingSummaries(repositories), ["new-blender-addon"]);
 
   const later = new Date("2026-11-25T00:23:00Z");
   assert.equal(updateReadme(first, repositories.toReversed(), later), first);

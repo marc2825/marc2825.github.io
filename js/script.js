@@ -18,7 +18,6 @@ function renderAll() {
   renderSafely(renderArticles, p.articles || undefined);
   renderSafely(renderSkills);
   renderSafely(renderTimeline);
-  renderSafely(renderExperience);
   renderSafely(renderNews);                              /* modal list — always all */
   renderSafely(renderNewsSection, p.news || undefined);   /* in-page section */
   renderSafely(renderContact);
