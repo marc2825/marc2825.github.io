@@ -24,7 +24,7 @@ test("lists owned public repositories without forks and only advances the date f
   assert.match(first, /^# Portfolio\n\n## 公開リポジトリ\n\n/);
   assert.ok(first.endsWith("\n\nOther README content\n"));
   assert.match(first, /最終更新：2026-11-18 01:05 JST/);
-  assert.match(first, /### 研究\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色/);
+  assert.match(first, /### 研究（査読付論文有り）\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色/);
   assert.match(first, /### Blenderアドオン\n\n- \[new-blender-addon\].* — 要約未登録$/m);
   assert.doesNotMatch(first, /private|not-mine|forked-tool|Viewport tool/);
   assert.deepEqual(findMissingSummaries(repositories), ["new-blender-addon"]);
@@ -62,12 +62,14 @@ test("lists categories and curated repositories in their defined order", () => {
   const list = updateReadme(readme, [
     repo("marc2825.github.io"), repo("AIfude_novel_editor"), repo("AnimeAirtimeTracker"), repo("a-web-tool", { topics: ["nextjs"] }),
     repo("cp_library"), repo("Snaxis"), repo("EmailAddressChecker"), repo("Sumire-image-editor"),
+    repo("a-study", { topics: ["research"] }), repo("LatticeRoute"), repo("UE-ToonBench"), repo("ScrapReCover"), repo("GapFill"),
   ], new Date("2026-11-25T00:00:00Z"));
   const order = [...list.matchAll(/^(?:### (.+)|- \[([^\]]+)\])/gm)].map(match => match[1] ?? match[2]);
   assert.deepEqual(order, [
-    "Blenderアドオン", "Snaxis", "競技プログラミング", "cp\\_library",
+    "研究（査読付論文有り）", "GapFill", "ScrapReCover", "Blenderアドオン", "Snaxis", "競技プログラミング", "cp\\_library",
     "Webアプリ・サイト", "AnimeAirtimeTracker", "AIfude\\_novel\\_editor", "marc2825.github.io", "a-web-tool",
     "デスクトップアプリ", "Sumire-image-editor", "CLIツール", "EmailAddressChecker",
+    "個人研究", "UE-ToonBench", "LatticeRoute", "a-study",
   ]);
 });
 

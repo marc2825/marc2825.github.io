@@ -11,13 +11,12 @@ const end = "<!-- END AUTO:PUBLIC_REPOSITORIES -->";
 // topics (or under 未分類) and shows its GitHub description only when that is already Japanese.
 const categories = [
   {
-    title: "研究",
-    topics: ["research", "hci", "computational-fabrication"],
+    title: "研究（査読付論文有り）",
+    // No topics: a repository is listed as peer-reviewed only when curated here.
+    topics: [],
     summaries: {
       gapfill: "アニメ彩色の塗り残し補助",
       scraprecover: "端切れパッチワークの配置最適化",
-      "ue-toonbench": "Unreal Engineのトゥーン描画方式を比較するベンチマーク",
-      latticeroute: "市場データ上で取引経路と裁定機会を探索するRustライブラリ",
     },
   },
   {
@@ -74,6 +73,14 @@ const categories = [
     topics: ["cli"],
     summaries: {
       emailaddresschecker: "メールアドレスの形式・DNS検査CLI",
+    },
+  },
+  {
+    title: "個人研究",
+    topics: ["research", "hci", "computational-fabrication"],
+    summaries: {
+      "ue-toonbench": "Unreal Engineのトゥーン描画方式を比較するベンチマーク",
+      latticeroute: "市場データ上で取引経路と裁定機会を探索するRustライブラリ",
     },
   },
 ];

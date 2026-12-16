@@ -554,8 +554,8 @@ const DATA = {
         {
           name: "Investing & Trading Bot Development",
           nameJP: "投資・自動売買Bot開発",
-          detail: WIP_EMPTY,
-          detailJP: WIP_EMPTY,
+          detail: "My main focus is cryptocurrencies and altcoins.",
+          detailJP: "仮想通貨・草コインが主戦場です。",
           level: 34,
         },
         /*
