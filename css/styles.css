@@ -1005,16 +1005,34 @@ a.highlight:hover { background: var(--bg-alt); }
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 1.3rem 1.4rem 1.5rem;
 }
-.skill-group > .compact-note-label,
-.skill-group-title { margin-bottom: 0.85rem; }
-.skill-group-title {
-  font-size: 1rem; font-weight: 700; color: var(--ink);
+/* The category heading is a tinted band across the top of the card, so it reads
+   as the card's title rather than as one more item in the list. */
+.skill-group > .skill-group-title,
+.skill-group > .compact-note-label {
+  margin: -1.3rem -1.4rem 1rem;
+  padding: 0.75rem 1.4rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
 }
-.skill-group > .compact-note-label .skill-group-title { margin-bottom: 0; }
+.skill-group > .compact-note-label { width: auto; max-width: none; align-items: center; }
+.skill-group-title {
+  display: flex; align-items: center; gap: 0.55rem;
+  font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.04em; color: var(--link);
+}
+.skill-group-title::before {
+  content: ""; flex-shrink: 0;
+  width: 4px; height: 1.05em; border-radius: 2px;
+  background: var(--accent);
+}
 .skill-items { display: flex; flex-direction: column; gap: 0.55rem; }
 .skill-item  { display: flex; align-items: center; min-height: 1.9rem; }
-.skill-item > .compact-note-label { align-items: center; }
-.skill-label { font-size: 1rem; font-weight: 700; color: var(--ink); }
+/* Keep the "i" right after the last word when a long label wraps onto two lines. */
+.skill-item > .compact-note-label { display: block; line-height: 1.5; text-wrap: balance; }
+.skill-item > .compact-note-label > .compact-note-button {
+  margin: -0.25rem 0 -0.25rem 0.5rem;
+}
+.skill-label { font-size: 1rem; font-weight: 700; line-height: 1.5; color: var(--ink); }
 .skill-link { color: inherit; }
 .skill-link:hover { color: var(--link); }
 .skill-detail { font-size: 0.9375rem; color: var(--text); line-height: 1.75; }
