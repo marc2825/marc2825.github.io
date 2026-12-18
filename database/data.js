@@ -105,9 +105,10 @@ const DATA = {
 
   /* ── Links ────────────────────────────────────── */
   links: {
+    /* label/labelJP are optional; a plain string also works. */
     emails:   [
-      "marckono2825@gmail.com",
-      "marckono2825@g.ecc.u-tokyo.ac.jp",
+      { address: "marckono2825@gmail.com",           label: "Personal",   labelJP: "個人" },
+      { address: "marckono2825@g.ecc.u-tokyo.ac.jp", label: "University", labelJP: "大学" },
     ],
     items: [
       {
@@ -749,10 +750,28 @@ const DATA = {
   ],
 
   /* ── Projects ─────────────────────────────────── */
+  /* showOnHome: false keeps a project off the homepage; pages/projects.html still lists it. */
   projects: [
+    {
+      period:   2026,
+      periodJP: 2026,
+      title:   "Snaxis: Smart Guides Add-on for Blender",
+      titleJP: "Snaxis：Blender向けスマートガイド公式アドオン",
+      desc:    "A Blender add-on that shows PowerPoint-style <a href=\"https://support.microsoft.com/en-us/office/guides-for-arranging-things-on-a-slide-33854dfa-e0d1-43ff-8971-667b19512de3\">smart guides</a> to nearby vertices as you move, for intuitive snapping and per-axis alignment. It was featured on the blog MODELING HAPPY and passed review for Blender Extensions, Blender's official extensions platform.",
+      descJP:  "PowerPointの<a href=\"https://support.microsoft.com/ja-jp/office/guides-for-arranging-things-on-a-slide-33854dfa-e0d1-43ff-8971-667b19512de3\">スマートガイド</a>のように、移動中に周囲の頂点へガイド線を表示し、スナップや軸ごとの整列を直感的に行えるBlenderアドオンです。3DCGブログ「MODELING HAPPY」で紹介され、Blender公式の配布サイト Blender Extensions の審査も通過して公開されました！",
+      stack:   [],
+      image:   "assets/projects/snaxis/snaxis_demo.webp",
+      imageAlt: "Snaxis demo: a vertex snaps onto another object's vertex, then slides along the X axis to line up with nearby vertices",
+      imageAltJP: "Snaxisのデモ：頂点を別オブジェクトの頂点にスナップし、X軸に沿って周囲の頂点と座標を揃える様子",
+      links:   [
+        { label: "Blender Extensions", labelJP: "Blender Extensionsで入手", href: "https://extensions.blender.org/add-ons/snaxis/" },
+        { label: "GitHub", labelJP: "GitHub", href: "https://github.com/marc2825/Snaxis" },
+      ],
+    },
     {
       period:   2025,
       periodJP: 2025,
+      showOnHome: false,
       title:   "Science Park Patchwork Workshop",
       titleJP: "サイエンスパークでのパッチワークワークショップ主催",
       desc:    "As part of the ScrapReCover project, I organized and conducted a public patchwork workshop / user study in cooperation with Science Park and Ochanomizu University. Participants brought their own fabric scraps, explored layouts with the system, and some fabricated tote bags based on the resulting designs.",
@@ -824,6 +843,7 @@ const DATA = {
       ],
     },
     { /* CPU実験　などなど 時間あるときに*/
+      showOnHome: false,
       period:   WIP_EMPTY,
       periodJP: WIP_EMPTY,
       title:   WIP_EN,
@@ -848,12 +868,15 @@ const DATA = {
      top = newest / bottom = oldest
   ───────────────────────────────────────────────── */
   news: [
+    /* 
     {
       date: "2027.04 (Incoming)",
       dateJP: "2027.04（入社予定）",
       text: "I will join the R&D division of Sony Group in April 2027! Excited to start a new chapter in the entertainment industry!  (Please note that I cannot discuss company-related matters🙏.)",
       textJP: "2027年4月にSony Group 株式会社 (SGC) の R&D部門に入社予定です。エンタメ業界で心機一転、頑張ります！（なお、会社に関するお問い合わせにはお答えできません🙏）"
     },
+    */
+    { date: "2026.12", text: "One <a href='https://271806.github.io/scrapcuts/'>co-authored full paper</a> was accepted to <a href='https://scf.acm.org/2026/'>SCF 2026</a>.", textJP: "<a href='https://scf.acm.org/2026/'>SCF 2026</a>に、<a href='https://271806.github.io/scrapcuts/'>共著のフルペーパー1件</a>が採択されました。" },
     { date: "2026.09", text: "I gave an <a href='https://visualcomputing.jp/vc2026/program/oral/'>invited talk at Visual Computing 2026 (VC2026)</a> on our <a href='https://marc2825.github.io/GapFill/'>GapFill</a> research.", textJP: "<a href='https://visualcomputing.jp/vc2026/program/oral/'>Visual Computing 2026 (VC2026)</a>にて、<a href='https://marc2825.github.io/GapFill/'>GapFill</a>の招待講演を行いました。" },
     { date: "2026.04", text: "One <a href='https://marc2825.github.io/GapFill/'>first-author full paper</a> was accepted to <a href='https://chi2026.acm.org/'>CHI 2026</a>. I will present it in person in Barcelona, Spain.", textJP: "<a href='https://chi2026.acm.org/'>CHI 2026</a>に、<a href='https://marc2825.github.io/GapFill/'>筆頭著者のフルペーパー1件</a>が採択されました。スペイン・バルセロナにて現地発表を行います。" },
     { date: "2025.12", text: "Two demo presentations were accepted to <a href='https://www.wiss.org/WISS2025/'>WISS 2025</a>. I will present them in person in Hokkaido, Japan.", textJP: "<a href='https://www.wiss.org/WISS2025/'>WISS 2025</a>に、デモ発表2件が採択されました。日本・北海道にて現地発表を行います。" },
@@ -877,7 +900,7 @@ const I18N = {
     "meta.publications.title": "Publications — Masahiro Kono | Portfolio",
     "meta.publications.description": "Papers, publications, presentations, and peer review service by Masahiro Kono.",
     "meta.projects.title":     "Projects — Masahiro Kono | Portfolio",
-    "meta.projects.description": "Personal projects by Masahiro Kono, including 3D modeling, workshops, and editorial design.",
+    "meta.projects.description": "Personal projects by Masahiro Kono, including Blender add-ons, 3D modeling, workshops, and editorial design.",
     "meta.articles.title":     "Articles — Masahiro Kono | Portfolio",
     "meta.articles.description": "Articles and writing by Masahiro Kono.",
     "meta.news.title":         "News — Masahiro Kono | Portfolio",
@@ -916,7 +939,7 @@ const I18N = {
     "pub.filter.demo":         "Demo",
     "pub.filter.firstAuthor":  "First Author Only",
     "pub.reviewing":           "Peer Review Service",
-    "projects.title":          "Projects (Other, Selected)",
+    "projects.title":          "Projects (Other, Selected, Under Construction)",
     "articles.title":          "Articles",
     "skills.title":            "Skills",
     "skills.minor":            "Also used",
@@ -938,7 +961,7 @@ const I18N = {
     "meta.publications.title": "論文・出版・発表 — 河野将大 | ポートフォリオ",
     "meta.publications.description": "河野将大の論文・出版・発表および査読経験を紹介します。",
     "meta.projects.title":     "プロジェクト — 河野将大 | ポートフォリオ",
-    "meta.projects.description": "河野将大による3Dモデル制作、ワークショップ、会報編集などの個人プロジェクトを紹介します。",
+    "meta.projects.description": "河野将大によるBlenderアドオン開発、3Dモデル制作、ワークショップ、会報編集などの個人プロジェクトを紹介します。",
     "meta.articles.title":     "記事 — 河野将大 | ポートフォリオ",
     "meta.articles.description": "河野将大による記事・執筆活動を紹介します。",
     "meta.news.title":         "お知らせ — 河野将大 | ポートフォリオ",
@@ -968,7 +991,7 @@ const I18N = {
     "about.title":             "自己紹介",
     "about.affiliation.title": "所属",
     "research.title":          "研究プロジェクト",
-    "pub.title":               "論文・出版・発表",
+    "pub.title":               "論文・出版",
     "pub.filter.typeGroup":    "発表種別",
     "pub.filter.authorGroup":  "著者",
     "pub.filter.all":          "すべて",
@@ -977,7 +1000,7 @@ const I18N = {
     "pub.filter.demo":         "デモ発表",
     "pub.filter.firstAuthor":  "筆頭著者のみ",
     "pub.reviewing":           "査読経験",
-    "projects.title":          "プロジェクト（その他・抜粋）",
+    "projects.title":          "プロジェクト（その他・抜粋、整備中）",
     "articles.title":          "記事",
     "skills.title":            "スキル",
     "skills.minor":            "経験あり",
@@ -989,6 +1012,6 @@ const I18N = {
     "contact.title":           "連絡先",
     "section.more":            "すべて見る →",
     "subpage.back":            "← ポートフォリオに戻る",
-    "wip.text":                "🚧 このサイトは現在制作中です（就活用のポートフォリオです）",
+    "wip.text":                "🚧 このサイトは現在制作中です（就活用のポートフォリオでした）",
   },
 };

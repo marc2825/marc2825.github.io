@@ -727,7 +727,10 @@ function renderProjects(limit) {
   const el = document.getElementById("projectsGrid");
   if (!el) return;
   if (limit === -1) { el.innerHTML = comingSoonHtml(); return; }
-  const items = limit != null ? DATA.projects.slice(0, limit) : DATA.projects;
+  // The homepage preview leaves out projects marked showOnHome: false; sub-pages list them all.
+  const items = limit != null
+    ? DATA.projects.filter(p => p.showOnHome !== false).slice(0, limit)
+    : DATA.projects;
   if (!items.length) { el.innerHTML = comingSoonHtml(); return; }
   el.innerHTML = items.map(p => {
     const mediaItems = getProjectMediaItems(p);
@@ -899,12 +902,22 @@ function renderContact() {
   if (textEl)  textEl.textContent = d(DATA.contactText, DATA.contactTextJP);
   if (emailEl) {
     const contactInfo = emailEl.parentElement;
-    const emails = DATA.links.emails || [];
+    const emails = (DATA.links.emails || []).map(email => typeof email === "string" ? { address: email } : email);
 
     if (contactInfo && emails.length) {
-      contactInfo.innerHTML = emails.map((email, index) => `
-        <a href="mailto:${email}" class="contact-email${index > 0 ? " contact-email-secondary" : ""}"${index === 0 ? ` id="contactEmail"` : ""}>${email}</a>
-      `).join("");
+      contactInfo.innerHTML = emails.map((email, index) => {
+        const label = d(email.label || "", email.labelJP || email.label || "");
+        // On narrow screens, wrap after "@" rather than inside the domain.
+        const at = email.address.lastIndexOf("@") + 1;
+        return `
+        <a href="mailto:${email.address}" class="contact-email"${index === 0 ? ` id="contactEmail"` : ""}>
+          <span class="contact-email-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span>
+          <span class="contact-email-body">
+            ${label ? `<span class="contact-email-label">${label}</span>` : ""}
+            <span class="contact-email-address">${email.address.slice(0, at)}<wbr><span class="contact-email-domain">${email.address.slice(at)}</span></span>
+          </span>
+        </a>`;
+      }).join("");
     }
   }
   if (socialEl) {

@@ -392,7 +392,8 @@ for (const path of ["/", "/pages/projects.html"]) {
       await route.fulfill({ response, body: `${await response.text()}\nDATA.projects.forEach(project => { delete project.stack; });` });
     });
     await page.goto(path);
-    const count = await page.evaluate(() => DATA.projects.length);
+    // The homepage leaves out projects marked showOnHome: false.
+    const count = await page.evaluate(home => DATA.projects.filter(project => !home || project.showOnHome !== false).length, path === "/");
     await expect(page.locator(".project-card")).toHaveCount(count);
     await expect(page.locator("#footerName")).not.toBeEmpty();
     await page.locator('[data-lang="en"]').click();
@@ -720,6 +721,36 @@ test("English skill descriptions and Japanese gallery captions stay in the selec
   const avatar = page.locator(".project-card").filter({ hasText: "VRChat向け" });
   await avatar.getByRole("button", { name: "側面" }).click();
   await expect(avatar.locator("img")).toHaveAttribute("alt", "オリジナル3Dキャラクターモデル 側面");
+});
+
+test("contact emails show as labeled mailto links in both languages", async ({ page }) => {
+  await page.goto("/");
+  const emails = page.locator("#contact .contact-email");
+  const addresses = await page.evaluate(() => DATA.links.emails.map(email => email.address ?? email));
+  await expect(emails).toHaveCount(addresses.length);
+  for (const [index, address] of addresses.entries()) {
+    await expect(emails.nth(index)).toHaveAttribute("href", `mailto:${address}`);
+    await expect(emails.nth(index).locator(".contact-email-address")).toHaveText(address);
+  }
+  await expect(emails.first().locator(".contact-email-label")).toHaveText("個人");
+  await page.locator('[data-lang="en"]').click();
+  await expect(emails.first().locator(".contact-email-label")).toHaveText("Personal");
+});
+
+test("the homepage shows the featured projects and the projects page lists them all", async ({ page }) => {
+  await page.goto("/");
+  const titles = page.locator("#projectsGrid .project-title");
+  await expect(titles).toHaveText(["Snaxis：Blender向けスマートガイド公式アドオン", "VRChat向けオリジナル3Dキャラクターモデル", "東大アニメ研 会報企画・編集"]);
+  await expect(page.locator("#projects .section-title")).toHaveText("プロジェクト（その他・抜粋、整備中）");
+  const snaxis = page.locator(".project-card").filter({ hasText: "Snaxis" });
+  await expect(snaxis.locator("img")).toHaveAttribute("src", /snaxis_demo\.webp$/);
+  await expect(snaxis.locator("[data-project-gallery-button], .project-ext")).toHaveCount(0);
+  await expect(snaxis.getByRole("link", { name: "Blender Extensionsで入手" })).toHaveAttribute("href", "https://extensions.blender.org/add-ons/snaxis/");
+  await page.locator('[data-lang="en"]').click();
+  await expect(snaxis.getByRole("link", { name: "Blender Extensions", exact: true })).toBeVisible();
+  await page.locator("#projects .section-more-link").click();
+  await expect(page).toHaveURL(/pages\/projects\.html/);
+  await expect(page.locator(".project-card").filter({ hasText: "サイエンスパークでのパッチワークワークショップ主催" })).toBeVisible();
 });
 
 test("optimized research and project images load, including every gallery view", async ({ page }) => {
