@@ -8,7 +8,7 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-12-17 00:07 JST
+最終更新（自動）：2026-12-28 15:51 JST
 
 ### 研究（査読付論文有り）
 
@@ -54,4 +54,9 @@
 
 - [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — Unreal Engineのトゥーン描画方式を比較するベンチマーク
 - [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 市場データ上で取引経路と裁定機会を探索するRustライブラリ
+
+### 未分類
+
+- [forbidden-gaps-Lean](https://github.com/marc2825/forbidden-gaps-Lean) — 要約未登録
+- [split-games-Lean](https://github.com/marc2825/split-games-Lean) — 要約未登録
 <!-- END AUTO:PUBLIC_REPOSITORIES -->
