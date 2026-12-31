@@ -8,7 +8,7 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-12-28 15:51 JST
+最終更新（自動）：2026-12-31 15:40 JST
 
 ### 研究（査読付論文有り）
 
@@ -53,7 +53,6 @@
 ### 個人研究
 
 - [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — Unreal Engineのトゥーン描画方式を比較するベンチマーク
-- [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 市場データ上で取引経路と裁定機会を探索するRustライブラリ
 
 ### 未分類
 
