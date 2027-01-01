@@ -24,6 +24,8 @@ jobs:
       - run: node scripts/update-public-repos.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Repository variable: false drops repositories that are no longer public; unset or true keeps them.
+          KEEP_UNPUBLISHED_REPOS: ${{ vars.KEEP_UNPUBLISHED_REPOS }}
       - name: Commit README changes
         run: |
           if git diff --quiet -- README.md; then

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchPublicRepos, findMissingSummaries, updateReadme } from "../scripts/update-public-repos.mjs";
+import { fetchPublicRepos, findMissingSummaries, keepUnpublishedRepos, updateReadme as updateReadmeWith } from "../scripts/update-public-repos.mjs";
+
+// Most tests list only the repositories they pass; the test below covers keeping unpublished ones.
+const updateReadme = (text, repos, now, options = { keepUnpublished: false }) => updateReadmeWith(text, repos, now, options);
 
 const readme = [
   "# Portfolio", "", "## 公開リポジトリ", "",
@@ -63,6 +66,7 @@ test("lists categories and curated repositories in their defined order", () => {
     repo("marc2825.github.io"), repo("AIfude_novel_editor"), repo("AnimeAirtimeTracker"), repo("a-web-tool", { topics: ["nextjs"] }),
     repo("cp_library"), repo("Snaxis"), repo("EmailAddressChecker"), repo("Sumire-image-editor"),
     repo("a-study", { topics: ["research"] }), repo("LatticeRoute"), repo("UE-ToonBench"), repo("ScrapReCover"), repo("GapFill"),
+    repo("a-proof", { topics: ["lean4"] }), repo("split-games-Lean"), repo("forbidden-gaps-Lean"),
   ], new Date("2026-11-25T00:00:00Z"));
   const order = [...list.matchAll(/^(?:### (.+)|- \[([^\]]+)\])/gm)].map(match => match[1] ?? match[2]);
   assert.deepEqual(order, [
@@ -70,7 +74,25 @@ test("lists categories and curated repositories in their defined order", () => {
     "Webアプリ・サイト", "AnimeAirtimeTracker", "AIfude\\_novel\\_editor", "marc2825.github.io", "a-web-tool",
     "デスクトップアプリ", "Sumire-image-editor", "CLIツール", "EmailAddressChecker",
     "個人研究", "UE-ToonBench", "LatticeRoute", "a-study",
+    "数学・形式証明（Lean 4）", "forbidden-gaps-Lean", "split-games-Lean", "a-proof",
   ]);
+});
+
+test("keeps curated repositories that are no longer public, marked 非公開, until turned off", () => {
+  const repositories = [repo("GapFill"), repo("LatticeRoute", { private: true, visibility: "private" })];
+  const kept = updateReadmeWith(readme, repositories, new Date("2027-01-01T00:00:00Z"), { keepUnpublished: true });
+  assert.match(kept, /### 研究（査読付論文有り）\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色.*\n- \[ScrapReCover\]\(https:\/\/github\.com\/marc2825\/ScrapReCover\)（非公開） — 端切れパッチワーク/);
+  assert.match(kept, /^- \[LatticeRoute\]\(https:\/\/github\.com\/marc2825\/LatticeRoute\)（非公開） — 市場データ上で/m);
+  assert.match(kept, /^- \[Kakudoll\]\(https:\/\/github\.com\/marc2825\/Kakudoll\)（非公開） — /m);
+  const dropped = updateReadmeWith(readme, repositories, new Date("2027-01-01T00:00:00Z"), { keepUnpublished: false });
+  assert.doesNotMatch(dropped, /非公開|LatticeRoute|Kakudoll/);
+  assert.match(dropped, /\[GapFill\]/);
+});
+
+test("the keep-unpublished switch reads on/off values and otherwise uses the default", () => {
+  for (const value of ["false", "0", "off", " OFF "]) assert.equal(keepUnpublishedRepos(value), false);
+  for (const value of ["true", "1", "on", "yes"]) assert.equal(keepUnpublishedRepos(value), true);
+  for (const value of ["", undefined, "maybe"]) assert.equal(keepUnpublishedRepos(value), true);
 });
 
 test("authenticates API requests only when a token is available", async () => {

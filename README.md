@@ -8,7 +8,7 @@
 ## 公開リポジトリ
 
 <!-- BEGIN AUTO:PUBLIC_REPOSITORIES -->
-最終更新（自動）：2026-12-31 15:40 JST
+最終更新（自動）：2027-01-02 00:04 JST
 
 ### 研究（査読付論文有り）
 
@@ -28,7 +28,7 @@
 
 ### Unityエディタ拡張
 
-- [Kakudoll](https://github.com/marc2825/Kakudoll) — 見る角度ごとにVRMアバターの形を描き分けるツール（開発中）
+- [Kakudoll](https://github.com/marc2825/Kakudoll) — 見る角度ごとにVRMアバターの形を描き分けるツール
 
 ### ブラウザ拡張機能
 
@@ -53,9 +53,10 @@
 ### 個人研究
 
 - [UE-ToonBench](https://github.com/marc2825/UE-ToonBench) — Unreal Engineのトゥーン描画方式を比較するベンチマーク
+- [LatticeRoute](https://github.com/marc2825/LatticeRoute) — 市場データ上で取引経路と裁定機会を探索するRustライブラリ
 
-### 未分類
+### 数学・形式証明（Lean 4）
 
-- [forbidden-gaps-Lean](https://github.com/marc2825/forbidden-gaps-Lean) — 要約未登録
-- [split-games-Lean](https://github.com/marc2825/split-games-Lean) — 要約未登録
+- [forbidden-gaps-Lean](https://github.com/marc2825/forbidden-gaps-Lean) — 禁止ギャップ付きの隣接互換による語の連結性・距離・直径を扱う論文2本とLean 4証明
+- [split-games-Lean](https://github.com/marc2825/split-games-Lean) — 山分割ゲームと貪欲なK和フリー集合に関するプレプリント2本とLean 4証明
 <!-- END AUTO:PUBLIC_REPOSITORIES -->

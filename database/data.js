@@ -255,7 +255,7 @@ const DATA = {
       sub:      "College of Arts and Sciences, The University of Tokyo",
       subJP:    "東京大学 教養学部 前期課程",
       desc:     "GPA: 3.84/4.30 (basic average score: 86.68/100; top 5%) / Entrance Exam: 391.6/550",
-      descJP:   "GPA: 3.84/4.30（基本平均点 86.68点） / Entrance Exam: 391.6/550",
+      descJP:   "GPA: 3.84/4.30（基本平均点 86.68点）",
     },
     {
       id:       "kaisei",
@@ -560,13 +560,6 @@ const DATA = {
           level: 34,
         },
         /*
-        {
-          name: "AI Utilization",
-          nameJP: "AI運用",
-          detail: WIP_EMPTY,
-          detailJP: WIP_EMPTY,
-          level: 44,
-        }, 
         {
           name: "CTF (security)",
           nameJP: "CTF （セキュリティの勉強）",
