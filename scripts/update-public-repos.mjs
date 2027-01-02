@@ -10,7 +10,7 @@ const end = "<!-- END AUTO:PUBLIC_REPOSITORIES -->";
 // categories and their summaries appear in this order, followed by other repositories alphabetically.
 // A repository without a summary is placed by its GitHub topics (or under 未分類) and shows its GitHub
 // description only when that is already Japanese.
-const categories = [
+export const categories = [
   {
     title: "研究（査読付論文有り）",
     // No topics: a repository is listed as peer-reviewed only when curated here.

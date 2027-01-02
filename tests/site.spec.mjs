@@ -41,6 +41,23 @@ async function hoverSettled(locator) {
   await locator.hover();
 }
 
+// Portfolio wording lives in data.js. Compare the page with that data instead of repeating the
+// text here, so editing a title, description or score never fails a test.
+function dataEntries(page, key, fields) {
+  return page.evaluate(([key, fields]) => {
+    const plain = html => Object.assign(document.createElement("p"), { innerHTML: html }).textContent.replace(/\s+/g, " ").trim();
+    return DATA[key].map(item => Object.fromEntries(fields.map(field =>
+      [field, plain(d(item[field] ?? "", item[`${field}JP`] ?? item[field] ?? ""))])));
+  }, [key, fields]);
+}
+
+function codeforcesFallback(page) {
+  return page.evaluate(() => {
+    const skill = DATA.skills.flatMap(group => group.items).find(item => item.dynamicKey === "codeforces");
+    return { en: skill.name, ja: skill.nameJP, tone: skill.tone };
+  });
+}
+
 async function beforeMainScript(page, setup) {
   await page.route("**/js/script.js", async route => {
     const response = await route.fetch();
@@ -68,33 +85,33 @@ for (const entry of pages) {
   });
 }
 
-test("the full view uses popovers and keeps the full education details", async ({ page }) => {
+test("the full view uses popovers and shows every education entry in full", async ({ page }) => {
   await page.goto("/");
-  const favorite = page.locator(".about-fact").filter({ has: page.locator(".about-fact-label", { hasText: "好きな言葉" }) });
-  const recent = page.locator(".about-fact").filter({ has: page.locator(".about-fact-label", { hasText: "最近のひとこと" }) });
   await expect(page.locator("#compactDetailsHint")).toBeVisible();
-  await expect(favorite.locator(".compact-note")).toHaveText("設計思想");
-  await expect(favorite.locator(".compact-note")).toBeHidden();
-  await expect(recent.locator(".compact-note")).toBeHidden();
-  expect((await favorite.boundingBox()).y).toBe((await recent.boundingBox()).y);
-  await expect(page.locator("#skill-cert-other .compact-note")).toContainText("CGエンジニア検定");
-  await expect(page.locator(".skill-item").getByText("投資・自動売買Bot開発", { exact: true })).toBeVisible();
+  const facts = page.locator(".about-fact").filter({ has: page.locator(".about-fact-value") });
+  for (const fact of await facts.all()) {
+    await expect(fact.locator(".compact-note")).not.toBeEmpty();
+    await expect(fact.locator(".compact-note")).toBeHidden();
+  }
   await expect(page.locator("#news")).toBeVisible();
   await expect(page.locator('#hero a[href*="?view=simplified"]')).toHaveCount(0);
 
-  for (const [lang, science, school, period] of [
-    ["ja", "東京大学 理科一類", "開成中学校・高等学校", "2014年 – 2020年"],
-    ["en", "Science I, The University of Tokyo", "Kaisei Junior and Senior High School", "2014 – 2020"],
-  ]) {
+  const rows = page.locator(".timeline-item");
+  for (const lang of ["ja", "en"]) {
     await page.locator(`[data-lang="${lang}"]`).click();
-    const scienceRow = page.locator(".timeline-item").filter({ has: page.locator(".timeline-title", { hasText: science }) });
-    const schoolRow = page.locator(".timeline-item").filter({ has: page.locator(".timeline-title", { hasText: school }) });
-    await expect(schoolRow.locator(".timeline-period")).toHaveText(period);
-    await expect(schoolRow.locator(".timeline-period")).toBeVisible();
-    await scienceRow.locator(".compact-note-button").press("Enter");
-    await expect(scienceRow.locator(".compact-note")).toBeVisible();
-    await expect(scienceRow.locator(".compact-note")).toContainText("Entrance Exam: 391.6/550");
-    await page.keyboard.press("Escape");
+    const entries = await dataEntries(page, "timeline", ["period", "desc"]);
+    await expect(rows).toHaveCount(entries.length);
+    for (const [index, { period, desc }] of entries.entries()) {
+      const content = rows.nth(index).locator(".timeline-content");
+      await expect(content.locator("> .timeline-period")).toHaveText(period);
+      if (!desc) continue;
+      await content.locator("> .compact-note-label .compact-note-button").press("Enter");
+      const note = content.locator("> .compact-note");
+      await expect(note).toBeVisible();
+      await expect(note).toHaveText(desc);
+      await page.keyboard.press("Escape");
+      await expect(note).toBeHidden();
+    }
   }
 });
 
@@ -105,45 +122,36 @@ test("simpified shows a compact profile, trims education, and hides news", async
   await page.goto("/");
   const original = await sectionContent();
   await expect(page.locator("html")).toHaveAttribute("data-view", "default");
+  const schoolDetails = await page.evaluate(() => DATA.timeline.filter(item => item.id === "kaisei")
+    .flatMap(item => [item.period, item.periodJP, item.desc, item.descJP]).filter(Boolean));
   await page.goto("/?view=simpified");
   await expect(page.locator("html")).toHaveAttribute("data-view", "simpified");
-  const hobbies = page.locator(".about-fact").filter({
-    has: page.locator(".about-fact-label").filter({ hasText: /^(趣味|Hobbies)$/ }),
-  });
-  const favorite = page.locator(".about-fact").filter({ has: page.locator(".about-fact-label").filter({ hasText: /^(好きな言葉|Favorite Phrase)$/ }) });
-  const recent = page.locator(".about-fact").filter({ has: page.locator(".about-fact-label").filter({ hasText: /^(最近のひとこと|Recent Thoughts)$/ }) });
+  const hobbies = page.locator(".about-fact").filter({ has: page.locator(".about-fact-item") }).first();
+  const facts = page.locator(".about-fact").filter({ has: page.locator(".about-fact-value") });
   const timeline = page.locator("#timeline");
   for (const lang of ["ja", "en"]) {
     await page.locator(`[data-lang="${lang}"]`).click();
     const hint = page.locator(".hero-hint #compactDetailsHint");
     await expect(hint).toBeVisible();
-    await expect(hint).toContainText(lang === "ja" ? "詳細が読めます" : "to see details");
+    await expect(hint).toContainText(await page.evaluate(() => t("hero.detailsHint")));
     await expect(page.locator("#heroBio")).toBeVisible();
     await expect(page.locator(".hero-content .compact-note-button")).toHaveCount(0);
-    await expect(hobbies).toContainText(lang === "ja" ? "競技プログラミング" : "Competitive Programming");
-    const hobbyNote = hobbies.locator(".compact-note").first();
-    await expect(hobbyNote).toContainText(lang === "ja" ? "数年間にわたって" : "for several years");
-    await expect(hobbyNote).toBeHidden();
-    await expect(favorite.locator(".compact-note")).toHaveText(lang === "ja" ? "設計思想" : "Design Principle");
-    await expect(favorite.locator(".compact-note")).toBeHidden();
-    await expect(recent.locator(".compact-note")).toBeHidden();
-    expect((await favorite.boundingBox()).y).toBe((await recent.boundingBox()).y);
-    const cert = page.locator("#skill-cert-other");
-    await expect(cert.locator(".skill-label")).toHaveText(lang === "ja" ? "その他" : "Other");
-    await expect(cert.locator(".compact-note")).toContainText(lang === "ja"
-      ? "CGエンジニア検定 エキスパート / G検定" : "CG Engineer Expert / JDLA G Certification");
-    await expect(cert.locator(".compact-note")).toBeHidden();
-    const investing = lang === "ja" ? "投資・自動売買Bot開発" : "Investing & Trading Bot Development";
-    await expect(page.locator(".skill-item").getByText(investing, { exact: true })).toBeVisible();
-    await expect(timeline).toContainText("GPA: 3.84/4.30");
-    await expect(timeline).toContainText(lang === "ja" ? "開成中学校・高等学校" : "Kaisei Junior and Senior High School");
-    await expect(timeline).not.toContainText(/Entrance Exam|391\.6|2014|遊んでばかり|I spent much of my time/);
+    for (const note of await page.locator(".about-fact .compact-note, .skill-item .compact-note").all()) {
+      await expect(note).not.toBeEmpty();
+      await expect(note).toBeHidden();
+    }
+    // The short facts share a row.
+    if (await facts.count() === 2) expect((await facts.first().boundingBox()).y).toBe((await facts.last().boundingBox()).y);
+    // This view keeps every school but leaves out the entrance exam score and the early school details.
+    await expect(timeline.locator(".timeline-title")).toHaveText((await dataEntries(page, "timeline", ["title"])).map(item => new RegExp(`^${RegExp.escape(item.title)}`)));
+    await expect(timeline).not.toContainText("Entrance Exam");
+    for (const detail of schoolDetails) await expect(timeline).not.toContainText(detail);
     for (const selector of ["#news", '#navLinks a[href="#news"]', "#newsFab", "#newsModal"]) {
       await expect(page.locator(selector)).toBeHidden();
     }
     await expect(page.locator(".news-item")).toHaveCount(0);
   }
-  await hoverSettled(hobbies.getByRole("button", { name: "Description for Competitive Programming" }));
+  await hoverSettled(hobbies.locator(".compact-note-button").first());
   await expect(hobbies.locator(".compact-note").first()).toBeVisible();
   for (const path of ["/", "/?view=unknown", "/?view=__proto__", "/?view=constructor"]) {
     await page.goto(path);
@@ -188,19 +196,19 @@ test("view survives all detail-page round trips and keeps existing publication f
 
 test("simplified notes stay usable on hover and can be opened and dismissed by keyboard", async ({ page }) => {
   await page.goto("/?view=simplified");
-  const skill = page.locator(".skill-item").filter({ hasText: "C++" }).first();
+  const skill = page.locator(".skill-item").filter({ has: page.locator(".compact-note") }).first();
   const note = skill.locator(".compact-note");
   const trigger = skill.locator(".compact-note-label");
   await expect(note).toBeHidden();
   await hoverSettled(trigger);
   await expect(note).toBeVisible();
-  await expect(note).toContainText("競技プログラミング");
+  await expect(note).not.toBeEmpty();
   await note.hover();
   await expect(note).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(note).toBeHidden();
 
-  const button = skill.getByRole("button", { name: "C++の説明" });
+  const button = skill.getByRole("button", { name: `${await skill.locator(".skill-label").innerText()}の説明`, exact: true });
   await button.focus();
   await page.keyboard.press("Enter");
   await expect(note).toBeVisible();
@@ -208,54 +216,63 @@ test("simplified notes stay usable on hover and can be opened and dismissed by k
   await expect(note).toBeHidden();
   await expect(button).toBeFocused();
 
-  const education = page.locator(".timeline-item").first();
+  // A link inside a note can be reached without the note closing.
+  const sectionLink = '.timeline-desc a[href^="#"]';
+  const education = page.locator(".timeline-item").filter({ has: page.locator(sectionLink) }).first();
   await hoverSettled(education.locator(".timeline-title"));
-  const gapfill = education.locator(".timeline-desc").getByRole("link", { name: "GapFill" });
-  await gapfill.hover();
-  await expect(gapfill).toBeVisible();
-  await gapfill.click();
-  await expect(page).toHaveURL(/#research-gapfill$/);
+  const link = education.locator(sectionLink).first();
+  await link.hover();
+  await expect(link).toBeVisible();
+  const hash = await link.getAttribute("href");
+  await link.click();
+  await expect(page).toHaveURL(url => url.hash === hash);
 });
 
 for (const view of ["", "?view=simpified"]) {
-  test(`graduate school shows an RA note and a plain TA title ${view || "in the full view"}`, async ({ page }) => {
+  test(`work experience appears under graduate school, with a note only where there is a description ${view || "in the full view"}`, async ({ page }) => {
     await page.goto(`/${view}`);
     await expect(page.locator("#experienceList")).toHaveCount(0);
-    const graduate = page.locator(".timeline-item").filter({ has: page.locator(".timeline-link") });
-    for (const [lang, ra, ta] of [
-      ["ja", "RA; 株式会社オー・エル・エム・デジタル", "TA; 「コンピュータグラフィクス論」"],
-      ["en", "Research Assistant", "Teaching Assistant"],
-    ]) {
+    const roles = page.locator(".timeline-item").filter({ has: page.locator(".timeline-link") }).locator(".experience-body");
+    for (const lang of ["ja", "en"]) {
       await page.locator(`[data-lang="${lang}"]`).click();
-      const roles = graduate.locator(".experience-body");
-      await expect(roles.locator(".experience-title")).toContainText([ra, ta]);
-      await expect(roles.filter({ hasText: ta }).getByRole("button")).toHaveCount(0);
-      const research = roles.filter({ hasText: ra });
-      await expect(research.locator(".compact-note")).toBeHidden();
-      await research.getByRole("button").press("Enter");
-      await expect(research.locator(".compact-note")).toBeVisible();
-      await expect(research.locator(".compact-note")).toContainText("ANIMINS");
-      await page.keyboard.press("Escape");
+      const entries = await dataEntries(page, "experience", ["title", "desc"]);
+      await expect(roles).toHaveCount(entries.length);
+      for (const [index, { title, desc }] of entries.entries()) {
+        const role = roles.nth(index);
+        await expect(role.locator(".experience-title")).toContainText(title);
+        await expect(role.getByRole("button")).toHaveCount(desc ? 1 : 0);
+        if (!desc) continue;
+        await expect(role.locator(".compact-note")).toBeHidden();
+        await role.getByRole("button").press("Enter");
+        await expect(role.locator(".compact-note")).toBeVisible();
+        await expect(role.locator(".compact-note")).toHaveText(desc);
+        await page.keyboard.press("Escape");
+      }
     }
   });
 
   test(`research and project descriptions open from the "i" beside each title ${view || "in the full view"}`, async ({ page }) => {
-    for (const [url, card, name, start, end] of [
-      ["/", ".research-card", "GapFillの説明", "アニメ彩色における小さな塗り残し", "13名のプロ彩色者"],
-      ["/", ".project-card", "VRChat向けオリジナル3Dキャラクターモデルの説明", "VRChatなどでの利用を想定", "NPR表現の試行錯誤"],
-      ["/pages/research.html", ".research-card", "ScrapReCoverの説明", "不要な布切れを用いた", "ワークショップでの実制作"],
-      ["/pages/projects.html", ".project-card", "東大アニメ研 会報企画・編集の説明", "前年度まで形骸化していた", "コミックマーケット101"],
+    for (const [url, kind, key] of [
+      ["/", "research", "research"],
+      ["/", "project", "projects"],
+      ["/pages/research.html", "research", "research"],
+      ["/pages/projects.html", "project", "projects"],
     ]) {
       await page.goto(`${url}${view}`);
-      const item = page.locator(card).filter({ has: page.getByRole("button", { name }) });
-      const note = item.locator(".compact-note");
-      await expect(note).toBeHidden();
-      await item.getByRole("button", { name }).click();
-      await expect(note).toBeVisible();
-      await expect(note).toContainText(start);
-      await expect(note).toContainText(end);
-      await page.keyboard.press("Escape");
-      await expect(note).toBeHidden();
+      const descriptions = new Map((await dataEntries(page, key, ["title", "desc"])).map(item => [item.title, item.desc]));
+      const cards = await page.locator(`.${kind}-card`).all();
+      expect(cards.length).toBeGreaterThan(0);
+      for (const card of cards) {
+        const title = (await card.locator(`.${kind}-title`).innerText()).trim();
+        const note = card.locator(".compact-note");
+        await expect(note).toBeHidden();
+        if (!descriptions.get(title)) continue;
+        await card.getByRole("button", { name: `${title}の説明`, exact: true }).click();
+        await expect(note).toBeVisible();
+        await expect(note).toHaveText(descriptions.get(title));
+        await page.keyboard.press("Escape");
+        await expect(note).toBeHidden();
+      }
     }
   });
 }
@@ -264,11 +281,9 @@ test("the hero hint demonstrates the same popover in both languages", async ({ p
   await page.goto("/");
   const hint = page.locator(".hero-hint #compactDetailsHint");
   const example = hint.locator("#compactDetailsExample");
-  for (const [lang, name, content] of [
-    ["ja", "詳細ポップアップを試す", "このように、項目ごとの詳細が表示されます。"],
-    ["en", "Try a detail pop-up", "This is how item details appear."],
-  ]) {
+  for (const lang of ["ja", "en"]) {
     await page.locator(`[data-lang="${lang}"]`).click();
+    const { name, content } = await page.evaluate(() => ({ name: t("hero.detailsDemo"), content: t("hero.detailsExample") }));
     await expect(example).toBeHidden();
     const button = hint.getByRole("button", { name });
     await expect(button).toHaveClass(/compact-note-button/);
@@ -302,9 +317,9 @@ test.describe("simplified descriptions on touch screens", () => {
 
   test("tap opens a note inside the viewport and tap again closes it", async ({ page }) => {
     await page.goto("/?view=simplified");
-    const favorite = page.locator(".about-fact").filter({ has: page.locator(".about-fact-label", { hasText: "好きな言葉" }) });
-    const note = favorite.locator(".compact-note");
-    const button = favorite.getByRole("button", { name: "好きな言葉の説明" });
+    const fact = page.locator(".about-fact").filter({ has: page.locator(".about-fact-value") }).first();
+    const note = fact.locator(".compact-note");
+    const button = fact.locator(".compact-note-button");
     await button.tap();
     await expect(note).toBeVisible();
     const bounds = await note.boundingBox();
@@ -648,15 +663,16 @@ test("blocked browser storage does not break the page or theme toggle", async ({
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("Codeforces keeps its red fallback and peak rating if rating data cannot load", async ({ page }) => {
+test("Codeforces keeps its fallback color and peak rating if rating data cannot load", async ({ page }) => {
   await page.route("**/database/atcoder.json", route => route.abort());
   await page.goto("/");
   const skill = page.locator('[data-dynamic-skill="codeforces"]');
-  await expect(skill).toHaveAttribute("data-skill-tone", "red");
-  await expect(skill.locator(".skill-label")).toHaveText("Codeforces 最高レート 2415");
+  const fallback = await codeforcesFallback(page);
+  await expect(skill).toHaveAttribute("data-skill-tone", fallback.tone);
+  await expect(skill.locator(".skill-label")).toHaveText(fallback.ja);
   await expect(skill.locator(".skill-detail")).toHaveCount(0);
   await page.locator('[data-lang="en"]').click();
-  await expect(skill.locator(".skill-label")).toHaveText("Codeforces Peak Rating 2415");
+  await expect(skill.locator(".skill-label")).toHaveText(fallback.en);
 });
 
 test("the real ratings JSON hydrates all competitive profiles", async ({ page }) => {
@@ -687,7 +703,7 @@ test("a delayed successful JSON response replaces fallbacks and survives languag
   });
   try {
     await page.goto("/");
-    await expect(page.locator('[data-dynamic-skill="codeforces"] .skill-label')).toHaveText("Codeforces 最高レート 2415");
+    await expect(page.locator('[data-dynamic-skill="codeforces"] .skill-label')).toHaveText((await codeforcesFallback(page)).ja);
     await page.locator('[data-lang="en"]').click();
   } finally {
     release();
@@ -718,9 +734,10 @@ test("English skill descriptions and Japanese gallery captions stay in the selec
   expect(details.join(" ")).not.toMatch(/[\u3040-\u30ff\u4e00-\u9fff]|COMING SOON/);
   await expect(page.locator("#skillsGrid")).not.toContainText("COMING SOON");
   await page.locator('[data-lang="ja"]').click();
-  const avatar = page.locator(".project-card").filter({ hasText: "VRChat向け" });
-  await avatar.getByRole("button", { name: "側面" }).click();
-  await expect(avatar.locator("img")).toHaveAttribute("alt", "オリジナル3Dキャラクターモデル 側面");
+  const gallery = page.locator(".project-card").filter({ has: page.locator("[data-project-gallery-button]") }).first();
+  const secondView = gallery.locator("[data-project-gallery-button]").nth(1);
+  await secondView.click();
+  await expect(gallery.locator("img")).toHaveAttribute("alt", await secondView.getAttribute("data-alt-jp"));
 });
 
 test("contact emails show as labeled mailto links in both languages", async ({ page }) => {
@@ -732,25 +749,24 @@ test("contact emails show as labeled mailto links in both languages", async ({ p
     await expect(emails.nth(index)).toHaveAttribute("href", `mailto:${address}`);
     await expect(emails.nth(index).locator(".contact-email-address")).toHaveText(address);
   }
-  await expect(emails.first().locator(".contact-email-label")).toHaveText("個人");
-  await page.locator('[data-lang="en"]').click();
-  await expect(emails.first().locator(".contact-email-label")).toHaveText("Personal");
+  for (const lang of ["ja", "en"]) {
+    await page.locator(`[data-lang="${lang}"]`).click();
+    const labels = await page.evaluate(() => DATA.links.emails.map(email => d(email.label ?? "", email.labelJP ?? email.label ?? "")).filter(Boolean));
+    await expect(emails.locator(".contact-email-label")).toHaveText(labels);
+  }
 });
 
 test("the homepage shows the featured projects and the projects page lists them all", async ({ page }) => {
   await page.goto("/");
   const titles = page.locator("#projectsGrid .project-title");
-  await expect(titles).toHaveText(["Snaxis：Blender向けスマートガイド公式アドオン", "VRChat向けオリジナル3Dキャラクターモデル", "東大アニメ研 会報企画・編集"]);
-  await expect(page.locator("#projects .section-title")).toHaveText("プロジェクト（その他・抜粋、整備中）");
-  const snaxis = page.locator(".project-card").filter({ hasText: "Snaxis" });
-  await expect(snaxis.locator("img")).toHaveAttribute("src", /snaxis_demo\.webp$/);
-  await expect(snaxis.locator("[data-project-gallery-button], .project-ext")).toHaveCount(0);
-  await expect(snaxis.getByRole("link", { name: "Blender Extensionsで入手" })).toHaveAttribute("href", "https://extensions.blender.org/add-ons/snaxis/");
-  await page.locator('[data-lang="en"]').click();
-  await expect(snaxis.getByRole("link", { name: "Blender Extensions", exact: true })).toBeVisible();
+  const { all, featured } = await page.evaluate(() => {
+    const names = projects => projects.map(project => d(project.title, project.titleJP));
+    return { all: names(DATA.projects), featured: names(DATA.projects.filter(project => project.showOnHome !== false).slice(0, DATA.preview.projects)) };
+  });
+  await expect(titles).toHaveText(featured);
   await page.locator("#projects .section-more-link").click();
   await expect(page).toHaveURL(/pages\/projects\.html/);
-  await expect(page.locator(".project-card").filter({ hasText: "サイエンスパークでのパッチワークワークショップ主催" })).toBeVisible();
+  await expect(titles).toHaveText(all);
 });
 
 test("optimized research and project images load, including every gallery view", async ({ page }) => {

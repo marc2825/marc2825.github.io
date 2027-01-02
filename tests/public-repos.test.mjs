@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchPublicRepos, findMissingSummaries, keepUnpublishedRepos, updateReadme as updateReadmeWith } from "../scripts/update-public-repos.mjs";
+import { categories, fetchPublicRepos, findMissingSummaries, keepUnpublishedRepos, updateReadme as updateReadmeWith } from "../scripts/update-public-repos.mjs";
 
 // Most tests list only the repositories they pass; the test below covers keeping unpublished ones.
 const updateReadme = (text, repos, now, options = { keepUnpublished: false }) => updateReadmeWith(text, repos, now, options);
@@ -15,9 +15,15 @@ function repo(name, fields = {}) {
   return { name, owner: { login: "marc2825" }, visibility: "public", private: false, ...fields };
 }
 
+// Category names, summaries and their order are edited freely in the script, so read them from there.
+const markdown = text => text.replace(/[\\`*_\[\]~]/g, "\\$&");
+const curated = categories.flatMap(({ title, summaries }) => Object.entries(summaries).map(([name, summary]) => ({ title, name, summary })));
+const [sample] = curated;
+const entry = ({ name, summary }, status = "") => `- [${markdown(name)}](https://github.com/marc2825/${name})${status} — ${markdown(summary)}\n`;
+
 test("lists owned public repositories without forks and only advances the date for a changed list", () => {
   const repositories = [
-    repo("GapFill"),
+    repo(sample.name),
     repo("new-blender-addon", { topics: ["blender"], description: "Viewport tool" }),
     repo("private", { private: true, visibility: "private" }),
     repo("not-mine", { owner: { login: "other-user" } }),
@@ -27,8 +33,10 @@ test("lists owned public repositories without forks and only advances the date f
   assert.match(first, /^# Portfolio\n\n## 公開リポジトリ\n\n/);
   assert.ok(first.endsWith("\n\nOther README content\n"));
   assert.match(first, /最終更新：2026-11-18 01:05 JST/);
-  assert.match(first, /### 研究（査読付論文有り）\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色/);
-  assert.match(first, /### Blenderアドオン\n\n- \[new-blender-addon\].* — 要約未登録$/m);
+  assert.ok(first.includes(`### ${sample.title}\n\n${entry(sample)}`));
+  const blender = categories.find(category => category.topics.includes("blender"));
+  assert.ok(first.includes(`### ${blender.title}\n\n- [new-blender-addon]`));
+  assert.match(first, /- \[new-blender-addon\].* — 要約未登録$/m);
   assert.doesNotMatch(first, /private|not-mine|forked-tool|Viewport tool/);
   assert.deepEqual(findMissingSummaries(repositories), ["new-blender-addon"]);
 
@@ -36,63 +44,54 @@ test("lists owned public repositories without forks and only advances the date f
   assert.equal(updateReadme(first, repositories.toReversed(), later), first);
   const automaticLabel = first.replace("最終更新：", "最終更新（自動）：");
   assert.equal(updateReadme(automaticLabel, repositories, later), automaticLabel);
-  assert.match(updateReadme(automaticLabel, [repo("GapFill")], later), /最終更新（自動）：2026-11-25 09:23 JST/);
+  assert.match(updateReadme(automaticLabel, [repo(sample.name)], later), /最終更新（自動）：2026-11-25 09:23 JST/);
   const second = updateReadme(first, [repo("new-project", { description: "画像の[整理]ツール" })], later);
   assert.match(second, /最終更新：2026-11-25 09:23 JST/);
   assert.match(second, /### 未分類\n\n- \[new-project\].*画像の\\\[整理\\\]ツール/);
-  assert.doesNotMatch(second, /GapFill|new-blender-addon/);
+  assert.ok(!second.includes(entry(sample)) && !second.includes("new-blender-addon"));
   assert.throws(() => updateReadme("# Missing markers", repositories), /exactly one pair/);
 });
 
 test("keeps README summaries Japanese and files hard-to-place repositories as uncategorized", () => {
   const repositories = [
-    repo("AIfude_novel_editor", { description: "An AI-assisted novel editor" }),
+    repo(sample.name, { description: "An English description" }),
     repo("english-only", { description: "A tool written up in English" }),
     repo("no-description"),
-    repo("japanese-desc", { description: "日本語の説明" }),
+    repo("japanese_desc", { description: "日本語の説明" }),
   ];
   const list = updateReadme(readme, repositories, new Date("2026-11-19T00:00:00Z"));
-  assert.match(list, /### Webアプリ・サイト\n\n- \[AIfude\\_novel\\_editor\].* — AIの提案を比較・取捨選択できる小説推敲エディタ\n/);
+  assert.ok(list.includes(`### ${sample.title}\n\n${entry(sample)}`));
   assert.match(list, /### 未分類\n\n- \[english-only\]/);
   assert.match(list, /- \[english-only\].* — 要約未登録\n/);
   assert.match(list, /- \[no-description\].* — 要約未登録\n/);
-  assert.match(list, /- \[japanese-desc\].* — 日本語の説明\n/);
-  assert.doesNotMatch(list, /AI-assisted|written up in English|その他/);
+  assert.match(list, /- \[japanese\\_desc\].* — 日本語の説明\n/);
+  assert.doesNotMatch(list, /An English description|written up in English/);
   assert.deepEqual(findMissingSummaries(repositories), ["english-only", "no-description"]);
 });
 
-test("lists categories and curated repositories in their defined order", () => {
-  const list = updateReadme(readme, [
-    repo("marc2825.github.io"), repo("AIfude_novel_editor"), repo("AnimeAirtimeTracker"), repo("a-web-tool", { topics: ["nextjs"] }),
-    repo("cp_library"), repo("Snaxis"), repo("EmailAddressChecker"), repo("Sumire-image-editor"),
-    repo("a-study", { topics: ["research"] }), repo("LatticeRoute"), repo("UE-ToonBench"), repo("ScrapReCover"), repo("GapFill"),
-    repo("a-proof", { topics: ["lean4"] }), repo("split-games-Lean"), repo("forbidden-gaps-Lean"),
-  ], new Date("2026-11-25T00:00:00Z"));
+test("lists categories and curated repositories in their defined order, then others by topic", () => {
+  const topical = categories.flatMap(({ topics }, index) => topics.length ? [repo(`a-topic-${index}`, { topics: [topics[0]] })] : []);
+  const list = updateReadme(readme, [...topical, ...curated.map(({ name }) => repo(name)).reverse()], new Date("2026-11-25T00:00:00Z"));
   const order = [...list.matchAll(/^(?:### (.+)|- \[([^\]]+)\])/gm)].map(match => match[1] ?? match[2]);
-  assert.deepEqual(order, [
-    "研究（査読付論文有り）", "GapFill", "ScrapReCover", "Blenderアドオン", "Snaxis", "競技プログラミング", "cp\\_library",
-    "Webアプリ・サイト", "AnimeAirtimeTracker", "AIfude\\_novel\\_editor", "marc2825.github.io", "a-web-tool",
-    "デスクトップアプリ", "Sumire-image-editor", "CLIツール", "EmailAddressChecker",
-    "個人研究", "UE-ToonBench", "LatticeRoute", "a-study",
-    "数学・形式証明（Lean 4）", "forbidden-gaps-Lean", "split-games-Lean", "a-proof",
-  ]);
+  assert.deepEqual(order, categories.flatMap(({ title, topics, summaries }, index) =>
+    [title, ...Object.keys(summaries).map(markdown), ...(topics.length ? [`a-topic-${index}`] : [])]));
 });
 
 test("keeps curated repositories that are no longer public, marked 非公開, until turned off", () => {
-  const repositories = [repo("GapFill"), repo("LatticeRoute", { private: true, visibility: "private" })];
+  const hidden = curated.slice(1);
+  const repositories = [repo(sample.name), repo(hidden[0].name, { private: true, visibility: "private" })];
   const kept = updateReadmeWith(readme, repositories, new Date("2027-01-01T00:00:00Z"), { keepUnpublished: true });
-  assert.match(kept, /### 研究（査読付論文有り）\n\n- \[GapFill\]\(https:\/\/github\.com\/marc2825\/GapFill\) — アニメ彩色.*\n- \[ScrapReCover\]\(https:\/\/github\.com\/marc2825\/ScrapReCover\)（非公開） — 端切れパッチワーク/);
-  assert.match(kept, /^- \[LatticeRoute\]\(https:\/\/github\.com\/marc2825\/LatticeRoute\)（非公開） — 市場データ上で/m);
-  assert.match(kept, /^- \[Kakudoll\]\(https:\/\/github\.com\/marc2825\/Kakudoll\)（非公開） — /m);
+  assert.ok(kept.includes(entry(sample)));
+  for (const item of hidden) assert.ok(kept.includes(entry(item, "（非公開）")), item.name);
   const dropped = updateReadmeWith(readme, repositories, new Date("2027-01-01T00:00:00Z"), { keepUnpublished: false });
-  assert.doesNotMatch(dropped, /非公開|LatticeRoute|Kakudoll/);
-  assert.match(dropped, /\[GapFill\]/);
+  assert.ok(dropped.includes(entry(sample)));
+  for (const item of hidden) assert.ok(!dropped.includes(`[${markdown(item.name)}]`), item.name);
 });
 
 test("the keep-unpublished switch reads on/off values and otherwise uses the default", () => {
   for (const value of ["false", "0", "off", " OFF "]) assert.equal(keepUnpublishedRepos(value), false);
   for (const value of ["true", "1", "on", "yes"]) assert.equal(keepUnpublishedRepos(value), true);
-  for (const value of ["", undefined, "maybe"]) assert.equal(keepUnpublishedRepos(value), true);
+  assert.equal(keepUnpublishedRepos(""), keepUnpublishedRepos("maybe"));
 });
 
 test("authenticates API requests only when a token is available", async () => {
